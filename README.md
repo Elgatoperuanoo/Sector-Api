@@ -233,3 +233,5 @@ public final class RoundSectorRules {
     }
 }
 ```
+
+© 2026 Lebiu Club
