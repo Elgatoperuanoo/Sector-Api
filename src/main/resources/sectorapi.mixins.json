@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"package": "lebiu.sectorapi.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+	],
+	"client": [
+		"client.ClientPlayerInteractionManagerMixin",
+		"client.SectorDebugOverlayMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

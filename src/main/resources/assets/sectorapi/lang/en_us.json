@@ -1,0 +1,14 @@
+{
+  "item.sectorapi.wand": "Sector Wand",
+  "sectorapi.item.wand.name": "Sector Wand",
+  "sectorapi.item.wand.lore.1": "Left click: Position 1",
+  "sectorapi.item.wand.lore.2": "Right click: Position 2",
+  "sectorapi.item.wand.pos1": "Pos 1: %d, %d, %d",
+  "sectorapi.item.wand.pos2": "Pos 2: %d, %d, %d",
+  "sectorapi.item.wand.no_pos1": "Pos 1: Not set",
+  "sectorapi.item.wand.no_pos2": "Pos 2: Not set",
+  "sectorapi.command.wand.given": "You have received the Sector Wand.",
+  "sectorapi.selection.pos1": "Position 1 set at (%d, %d, %d)",
+  "sectorapi.selection.pos2": "Position 2 set at (%d, %d, %d)",
+  "sectorapi.selection.volume": "Volume: %d blocks"
+}
