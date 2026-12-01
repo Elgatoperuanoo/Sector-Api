@@ -4,9 +4,18 @@
 
 ---
 
+## Tabla de contenidos
+
+- [Dónde se puede usar Sector API](#dónde-se-puede-usar-sector-api)
+- [Arquitectura y para qué sirve cada componente](#arquitectura-y-para-qué-sirve-cada-componente)
+- [Cómo colocar e integrar Sector API en un mod nuevo con Gradle](#cómo-colocar-e-integrar-sector-api-en-un-mod-nuevo-con-gradle)
+- [Ejemplos claros tomando como referencia un mod de Luz Verde / Luz Roja](#ejemplos-claros-tomando-como-referencia-un-mod-de-luz-verde--luz-roja)
+
+---
+
 ## Dónde se puede usar Sector API
 
-* **Minijuegos y retos por zonas:** Delimitar pistas, zonas de peligro, spawn o metas, validando en el servidor si un jugador o posición está dentro del sector antes de procesar eventos o movimientos.
+* **Minijuegos y retos por zonas:** Delimitar pistas, arenas, zonas de peligro, spawn o metas, validando en el servidor si un jugador o posición está dentro del sector antes de procesar eventos o movimientos.
 * **Protección y reglas de entorno:** Controlar `allow_build`, `allow_break`, `allow_interact` y `allow_pvp` (junto con `priority` cuando dos sectores se superponen) para evitar modificaciones no deseadas durante una partida o evento.
 * **Administración y mapas en vivo:** Crear o ajustar áreas directamente en el mundo usando la varita (`Pos 1` y `Pos 2`), los comandos `/sector` y `/wand`, y el modo debug visual sin editar coordenadas a mano.
 * **Persistencia y sincronización multijugador:** Guardar los sectores en `sectors.json` por mundo y propagar cambios al instante entre servidor y clientes.
@@ -34,11 +43,42 @@
 
 ---
 
-## Cómo colocar e integrar Sector API en otro mod
+## Cómo colocar e integrar Sector API en un mod nuevo con Gradle
 
-### 1. Declarar la dependencia en `fabric.mod.json`
+### 1. Colocar el `.jar` y configurar `build.gradle`
 
-En el `fabric.mod.json` de tu otro mod, añade `sectorapi` en `depends` (si tu mod requiere Sector API) o en `suggests` (si es opcional):
+Si consumes **Sector API** como dependencia local (por ejemplo, copiando el `.jar` compilado de `sectorapi` dentro de una carpeta `libs/` en la raíz de tu nuevo mod):
+
+```groovy
+repositories {
+    flatDir {
+        dirs "libs"
+    }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // Ajusta el nombre y versión del archivo según el jar en tu carpeta libs/
+    modImplementation "lebiu:sectorapi:1.0.0"
+}
+```
+
+> **Consejo:** Usa `modImplementation` si tu mod compila y ejecuta junto a `sectorapi` en desarrollo y producción. Si solo quieres compilar contra su API sin empaquetarlo ni forzarlo en tiempo de compilación igual que un mod normal, evalúa `modCompileOnly` junto con `fabric.mod.json`.
+
+Después de editar `build.gradle`, refresca/sincroniza Gradle en tu IDE (IntelliJ IDEA o VS Code) y ejecuta:
+
+```bash
+./gradlew build
+```
+
+### 2. Declarar la dependencia en `fabric.mod.json`
+
+En el `fabric.mod.json` de tu nuevo mod, añade `sectorapi` en `depends` (si es obligatoria) o en `suggests` (si es opcional):
 
 ```json
 {
@@ -54,7 +94,7 @@ En el `fabric.mod.json` de tu otro mod, añade `sectorapi` en `depends` (si tu m
 }
 ```
 
-### 2. Respetar el ciclo de vida del servidor, el hilo y la red
+### 3. Respetar el ciclo de vida del servidor, el hilo y la red
 
 * **No consultes sectores en `onInitialize()`:** Los sectores de cada mundo se cargan desde `sectors.json` cuando el servidor inicia (`SERVER_STARTED`).
 * **Ejecuta en el hilo del servidor:** Si modificas sectores o envías paquetes desde callbacks de red o tareas asíncronas, usa `server.execute(...)`.
