@@ -21,6 +21,7 @@ import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,24 +34,40 @@ public final class SectorStorage {
     private SectorStorage() {
     }
 
-    private static Path getStorageFile(MinecraftServer server) {
+    public static Path getStorageFile(MinecraftServer server) {
         return server.getSavePath(WorldSavePath.ROOT)
                 .resolve(SectorApiMod.MOD_ID)
                 .resolve("sectors.json");
     }
 
     public static void save(MinecraftServer server) {
+        save(server, false);
+    }
+
+    public static void save(MinecraftServer server, boolean allowEmptyOverwrite) {
         if (server == null) {
+            SectorApiMod.LOGGER.warn("No se pudo guardar sectors.json: MinecraftServer es null.");
             return;
         }
         try {
             Path file = getStorageFile(server);
-            Files.createDirectories(file.getParent());
+            Path parent = file.getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
 
             List<SavedSector> serialized = new ArrayList<>();
             for (Sector sector : SectorApi.getInstance().getAllSectors()) {
+                if (sector == null || sector.getId() == null) {
+                    continue;
+                }
                 BlockPos p1 = sector.getPos1();
                 BlockPos p2 = sector.getPos2();
+                if (p1 == null || p2 == null) {
+                    SectorApiMod.LOGGER.warn("Sector '{}' omitido al guardar por tener pos1 o pos2 null.", sector.getId());
+                    continue;
+                }
+
                 RegistryKey<World> worldKey = sector.getWorldKey();
                 String dimension = worldKey != null
                         ? worldKey.getValue().toString()
@@ -69,11 +86,45 @@ public final class SectorStorage {
                 ));
             }
 
-            try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+            if (serialized.isEmpty() && !allowEmptyOverwrite && hasExistingSectorData(file)) {
+                SectorApiMod.LOGGER.warn(
+                        "Se omitió sobrescribir {} con una lista vacía porque el archivo existente ya contiene sectores.",
+                        file
+                );
+                return;
+            }
+
+            try (Writer writer = Files.newBufferedWriter(
+                    file,
+                    StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING,
+                    StandardOpenOption.WRITE
+            )) {
                 GSON.toJson(serialized, LIST_TYPE, writer);
             }
+
+            SectorApiMod.LOGGER.info("Guardados {} sectores en {}.", serialized.size(), file);
         } catch (Exception e) {
             SectorApiMod.LOGGER.error("Error al guardar sectores en disco", e);
+        }
+    }
+
+    private static boolean hasExistingSectorData(Path file) {
+        if (file == null || !Files.exists(file)) {
+            return false;
+        }
+        try {
+            if (Files.size(file) == 0L) {
+                return false;
+            }
+            try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+                List<SavedSector> existing = GSON.fromJson(reader, LIST_TYPE);
+                return existing != null && !existing.isEmpty();
+            }
+        } catch (Exception e) {
+            SectorApiMod.LOGGER.warn("No se pudo leer {} para verificar datos existentes antes de guardar.", file, e);
+            return true;
         }
     }
 
@@ -91,7 +142,7 @@ public final class SectorStorage {
                 return;
             }
             for (SavedSector data : loaded) {
-                if (data == null || data.id() == null) {
+                if (data == null || data.id() == null || data.id().isBlank()) {
                     continue;
                 }
                 Identifier dimId = data.dimension() != null
