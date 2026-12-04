@@ -1,53 +1,57 @@
 # Sector API
 
-**Sector API** (`lebiu.sectorapi`) es una librería y sistema de gestión de zonas/sectores para **Minecraft 1.21.1 (Fabric)**. Permite definir áreas tridimensionales con flags configurables, seleccionarlas con una varita con apariencia de vara de blaze, renderizar su contorno de selección en el cliente, proteger acciones en el mundo, persistirlas en disco (`sectors.json`) y sincronizarlas automáticamente entre servidor y clientes.
+> **Language / Idioma:** **🇺🇸 English** | [🇪🇸 Español](README.es.md)
 
 ---
 
-## Tabla de contenidos
-
-- [Dónde se puede usar Sector API](#dónde-se-puede-usar-sector-api)
-- [Arquitectura y para qué sirve cada componente](#arquitectura-y-para-qué-sirve-cada-componente)
-- [Cómo colocar e integrar Sector API en un mod nuevo con Gradle](#cómo-colocar-e-integrar-sector-api-en-un-mod-nuevo-con-gradle)
-- [Ejemplos claros tomando como referencia un mod de Luz Verde / Luz Roja](#ejemplos-claros-tomando-como-referencia-un-mod-de-luz-verde--luz-roja)
+**Sector API** (`lebiu.sectorapi`) is a spatial zone and sector management library for **Minecraft 1.21.1 (Fabric)**. It lets you define three-dimensional areas with configurable flags, select them with a blaze-rod-styled wand, render selection outlines on the client, protect world actions, persist zones on disk (`sectors.json`), and synchronize them between server and clients.
 
 ---
 
-## Dónde se puede usar Sector API
+## Table of Contents
 
-* **Minijuegos y retos por zonas:** Delimitar pistas, arenas, zonas de peligro, spawn o metas, validando en el servidor si un jugador o posición está dentro del sector antes de procesar eventos o movimientos.
-* **Protección y reglas de entorno:** Controlar `allow_build`, `allow_break`, `allow_interact` y `allow_pvp` (junto con `priority` cuando dos sectores se superponen) para evitar modificaciones no deseadas durante una partida o evento.
-* **Administración y mapas en vivo:** Crear o ajustar áreas directamente en el mundo usando la varita (`Pos 1` y `Pos 2`), los comandos `/sector` y `/wand`, y el modo debug visual sin editar coordenadas a mano.
-* **Persistencia y sincronización multijugador:** Guardar los sectores en `sectors.json` por mundo y propagar cambios al instante entre servidor y clientes.
-* **Filtros de jugadores:** Combinar comprobaciones espaciales con `PlayerPredicates` (`isSurvival`, `isCreative`, `isAdventure`, `isSpectator`, `isOperator`, `hasPermissionLevel`, `and`, `or`, `not`) para aplicar reglas solo a quienes correspondan.
-* **Integración con mods externos:** Registrar o consultar sectores desde otro mod (como un mod de minijuegos, gestión de roles/estado de jugadores o administración) manteniendo una única fuente de verdad para las zonas.
+- [Where to Use Sector API](#where-to-use-sector-api)
+- [Architecture and Component Overview](#architecture-and-component-overview)
+- [Adding and Integrating Sector API in a New Mod with Gradle](#adding-and-integrating-sector-api-in-a-new-mod-with-gradle)
+- [Practical Examples Based on a Red Light / Green Light Mod](#practical-examples-based-on-a-red-light--green-light-mod)
 
 ---
 
-## Arquitectura y para qué sirve cada componente
+## Where to Use Sector API
 
-| Componente / Paquete | Rol en el sistema | Para qué sirve |
+* **Minigames and zone-based challenges:** Define tracks, arenas, danger zones, spawns, or finish areas, validating on the server whether a player or position is inside a sector before handling events or movement.
+* **World protection and environment rules:** Control `allow_build`, `allow_break`, `allow_interact`, and `allow_pvp` (alongside `priority` when sectors overlap) to prevent unwanted changes during a match or event.
+* **Live administration and map setup:** Create or adjust zones directly in-world using the selection wand (`Pos 1` and `Pos 2`), `/sector` and `/wand` commands, and visual debug mode without editing coordinates manually.
+* **Persistence and multiplayer sync:** Save sectors to `sectors.json` per world and propagate updates between the server and connected clients.
+* **Player filtering:** Combine spatial checks with `PlayerPredicates` (`isSurvival`, `isCreative`, `isAdventure`, `isSpectator`, `isOperator`, `hasPermissionLevel`, `and`, `or`, `not`) to target only matching players.
+* **Integration with external mods:** Register or query sectors from another mod (such as a minigame, player-state, or admin mod) while keeping a single source of truth for zones.
+
+---
+
+## Architecture and Component Overview
+
+| Component / Package | Role in System | Purpose |
 | :--- | :--- | :--- |
-| `lebiu.sectorapi.api.SectorApi` | Núcleo en servidor (singleton) | Registra, consulta y elimina sectores por dimensión (`RegistryKey<World>`) e `id`, y evalúa permisos/flags (`canBuild`, `canBreak`, `canInteract`, `canPvP`). También gestiona el estado de debug por jugador. |
-| `lebiu.sectorapi.api.Sector` | Modelo de zona | Representa un sector con su `id`, dimensión (`RegistryKey<World>`), esquinas (`pos1`, `pos2` o `min`/`max`), comprobación espacial (`contains(BlockPos)`), punto seguro (`getSafeCenter`) y `SectorFlags`. |
-| `lebiu.sectorapi.api.SectorFlags` | Configuración de reglas | Almacena y valida flags de comportamiento como `allow_build`, `allow_break`, `allow_interact`, `allow_pvp` y `priority` (prioridad cuando se superponen sectores). |
-| `lebiu.sectorapi.api.Selection` | Representación de selección | Calcula los puntos mínimos y máximos (`getMinimumPoint()`, `getMaximumPoint()`) y el volumen en bloques (`getVolume()`) a partir de dos esquinas. |
-| `lebiu.sectorapi.item.SectorWandItem` & `WandUtils` | Herramienta de selección | Gestiona la varita (`sectorapi:wand` con modelo de vara de blaze), guarda `pos1` y `pos2` en `DataComponentTypes.CUSTOM_DATA`, actualiza el `DataComponentTypes.LORE` con coordenadas y volumen, y limpia la selección al crear el sector. |
-| `lebiu.sectorapi.utils.SectorStorage` | Persistencia en disco | Guarda y carga los sectores desde `sectors.json` (en la carpeta raíz del mundo mediante `WorldSavePath.ROOT`) usando Gson para conservarlos tras reiniciar el servidor. |
-| `lebiu.sectorapi.utils.SectorProtections` | Eventos de protección en servidor | Escucha eventos de Fabric (`AttackBlockCallback`, `UseBlockCallback`, `AttackEntityCallback`) para asignar posiciones con la varita y bloquear rotura, interacción o PvP según los flags del sector. |
-| `lebiu.sectorapi.utils.PlayerPredicates` | Filtros reutilizables de jugadores | Proporciona predicados (`isSurvival`, `isCreative`, `isOperator`, `isSpectator`, `and`, `or`, `not`) para combinar reglas de jugadores fácilmente. |
-| `lebiu.sectorapi.net.SectorNetworking` | Sincronización de red | Envía `CustomPayload` entre servidor y cliente para sincronizar altas/actualizaciones, eliminaciones, solicitudes de sincronización y toggles de debug. |
-| `lebiu.sectorapi.client.ClientSectorManager` & `SelectionRenderer` | Estado y renderizado en cliente | Mantiene la caché local de sectores en el cliente, detecta los sectores activos en la posición del jugador y dibuja el contorno 3D de la selección en el mundo (ocultándolo al limpiar la selección). |
-| `lebiu.sectorapi.command.SectorCommand` & `WandCommand` | Comandos administrativos | Expone `/wand` y `/sector <create|remove|list|info|tp|flag|debug>` con autocompletado para sectores y flags, guardado inmediato en disco y limpieza de selección al crear. |
-| `assets/sectorapi/lang/en_us.json` & `es_es.json` | Archivos de idioma | Centralizan los textos traducibles mediante `Text.translatable(...)` para nombres, lore, avisos de selección y mensajes de comandos. |
+| `lebiu.sectorapi.api.SectorApi` | Server core (singleton) | Registers, queries, and removes sectors by dimension (`RegistryKey<World>`) and `id`, and evaluates flags/permissions (`canBuild`, `canBreak`, `canInteract`, `canPvP`). Also tracks per-player debug state. |
+| `lebiu.sectorapi.api.Sector` | Zone model | Represents a sector with its `id`, dimension (`RegistryKey<World>`), bounds (`pos1`, `pos2`, or `min`/`max`), spatial check (`contains(BlockPos)`), safe center (`getSafeCenter`), and `SectorFlags`. |
+| `lebiu.sectorapi.api.SectorFlags` | Rule configuration | Stores and checks behavior flags such as `allow_build`, `allow_break`, `allow_interact`, `allow_pvp`, and `priority` (used when overlapping sectors apply). |
+| `lebiu.sectorapi.api.Selection` | Selection representation | Computes minimum and maximum corners (`getMinimumPoint()`, `getMaximumPoint()`) and block volume (`getVolume()`) from two positions. |
+| `lebiu.sectorapi.item.SectorWandItem` & `WandUtils` | Selection tool | Handles the selection wand (`sectorapi:wand` using a blaze rod model), stores `pos1` and `pos2` in `DataComponentTypes.CUSTOM_DATA`, updates `DataComponentTypes.LORE` with coordinates and volume, and clears selection when creating a sector. |
+| `lebiu.sectorapi.utils.SectorStorage` | Disk persistence | Saves and loads sectors from `sectors.json` (in the world root directory via `WorldSavePath.ROOT`) using Gson so zones persist across server restarts. |
+| `lebiu.sectorapi.utils.SectorProtections` | Server protection hooks | Listens to Fabric callbacks (`AttackBlockCallback`, `UseBlockCallback`, `AttackEntityCallback`) to assign wand positions and block breaking, interaction, or PvP based on sector flags. |
+| `lebiu.sectorapi.utils.PlayerPredicates` | Reusable player filters | Provides predicates (`isSurvival`, `isCreative`, `isOperator`, `isSpectator`, `and`, `or`, `not`) to compose player conditions cleanly. |
+| `lebiu.sectorapi.net.SectorNetworking` | Network synchronization | Sends `CustomPayload` packets between server and client for sector syncs, removals, sync requests, and debug toggles. |
+| `lebiu.sectorapi.client.ClientSectorManager` & `SelectionRenderer` | Client state and rendering | Keeps a local client cache of sectors, detects active sectors at the player's position, and renders 3D selection boxes in the world (hiding them when selection is cleared). |
+| `lebiu.sectorapi.command.SectorCommand` & `WandCommand` | Admin commands | Exposes `/wand` and `/sector <create\|remove\|list\|info\|tp\|flag\|debug>` with tab-completion for sectors and flags, immediate disk saving, and selection clearing on creation. |
+| `assets/sectorapi/lang/en_us.json` & `es_es.json` | Localization files | Centralize translatable strings via `Text.translatable(...)` for names, lore, selection notices, and command messages. |
 
 ---
 
-## Cómo colocar e integrar Sector API en un mod nuevo con Gradle
+## Adding and Integrating Sector API in a New Mod with Gradle
 
-### 1. Colocar el `.jar` y configurar `build.gradle`
+### 1. Place the `.jar` and configure `build.gradle`
 
-Si consumes **Sector API** como dependencia local (por ejemplo, copiando el `.jar` compilado de `sectorapi` dentro de una carpeta `libs/` en la raíz de tu nuevo mod):
+If you consume **Sector API** as a local dependency (for example, by placing the built `sectorapi` `.jar` inside a `libs/` folder at the root of your new mod):
 
 ```groovy
 repositories {
@@ -63,22 +67,22 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-    // Ajusta el nombre y versión del archivo según el jar en tu carpeta libs/
+    // Adjust the artifact name and version to match the jar in your libs/ folder
     modImplementation "lebiu:sectorapi:1.0.0"
 }
 ```
 
-> **Consejo:** Usa `modImplementation` si tu mod compila y ejecuta junto a `sectorapi` en desarrollo y producción. Si solo quieres compilar contra su API sin empaquetarlo ni forzarlo en tiempo de compilación igual que un mod normal, evalúa `modCompileOnly` junto con `fabric.mod.json`.
+> **Tip:** Use `modImplementation` when your mod compiles and runs alongside `sectorapi` in development and production. If you only want to compile against its API without bundling or enforcing it at compile time like a standard dependency, evaluate `modCompileOnly` together with `fabric.mod.json`.
 
-Después de editar `build.gradle`, refresca/sincroniza Gradle en tu IDE (IntelliJ IDEA o VS Code) y ejecuta:
+After editing `build.gradle`, refresh/sync Gradle in your IDE (IntelliJ IDEA or VS Code) and run:
 
 ```bash
 ./gradlew build
 ```
 
-### 2. Declarar la dependencia en `fabric.mod.json`
+### 2. Declare the dependency in `fabric.mod.json`
 
-En el `fabric.mod.json` de tu nuevo mod, añade `sectorapi` en `depends` (si es obligatoria) o en `suggests` (si es opcional):
+In your new mod's `fabric.mod.json`, add `sectorapi` under `depends` (if required) or `suggests` (if optional):
 
 ```json
 {
@@ -94,23 +98,23 @@ En el `fabric.mod.json` de tu nuevo mod, añade `sectorapi` en `depends` (si es 
 }
 ```
 
-### 3. Respetar el ciclo de vida del servidor, el hilo y la red
+### 3. Respect server lifecycle, thread safety, and network authority
 
-* **No consultes sectores en `onInitialize()`:** Los sectores de cada mundo se cargan desde `sectors.json` cuando el servidor inicia (`SERVER_STARTED`).
-* **Ejecuta en el hilo del servidor:** Si modificas sectores o envías paquetes desde callbacks de red o tareas asíncronas, usa `server.execute(...)`.
-* **Persiste y sincroniza al cambiar un sector:** Cada vez que crees, edites flags o elimines un sector desde código, llama a `SectorStorage.save(server)` y a `SectorNetworking.broadcastSectorSync(...)` o `SectorNetworking.broadcastSectorRemove(...)` para mantener el disco y los clientes sincronizados.
-* **Mantén la autoridad en el servidor:** Usa los paquetes de red propios de tu mod (por ejemplo, de estado de partida, movimiento o modo vigilancia) para la UI y el cliente, pero valida siempre la pertenencia al sector y las reglas en el servidor.
+* **Do not query sectors in `onInitialize()`:** World sectors are loaded from `sectors.json` when the server starts (`SERVER_STARTED`).
+* **Run on the server thread:** Whenever you mutate sectors or send packets from network callbacks or async tasks, schedule work with `server.execute(...)`.
+* **Persist and sync after changes:** Whenever you create, update flags on, or remove a sector from code, call `SectorStorage.save(server)` and `SectorNetworking.broadcastSectorSync(...)` or `SectorNetworking.broadcastSectorRemove(...)` to keep disk and clients in sync.
+* **Keep authority on the server:** Use your mod's own packets (such as round state, movement, or monitoring state) for client UI, while always validating sector membership and rules on the server.
 
 ---
 
-## Ejemplos claros tomando como referencia un mod de Luz Verde / Luz Roja
+## Practical Examples Based on a Red Light / Green Light Mod
 
-### Ejemplo 1: Registrar o actualizar la zona de peligro desde la varita de selección
+### Example 1: Register or update the danger zone from the wand selection
 
-En un comando de configuración de partida (como `/greenred setregion`), puedes tomar la selección activa del jugador en la varita y registrarla como el sector de peligro del mundo, guardándola en `sectors.json` y sincronizándola con los clientes:
+In a setup command (such as `/greenred setregion`), read the player's active wand selection and register it as the world's danger sector, saving to `sectors.json` and broadcasting to clients:
 
 ```java
-package com.ejemplo.greenred.zone;
+package com.example.greenred.zone;
 
 import lebiu.sectorapi.api.Sector;
 import lebiu.sectorapi.api.SectorApi;
@@ -134,13 +138,13 @@ public final class DangerZoneSetup {
 
     public static boolean configureFromWand(ServerPlayerEntity player, ServerWorld world, MinecraftServer server) {
         if (!WandUtils.isHoldingWand(player)) {
-            player.sendMessage(Text.literal("Debes sostener la varita de sector.").formatted(Formatting.RED), false);
+            player.sendMessage(Text.literal("You must hold the sector wand.").formatted(Formatting.RED), false);
             return false;
         }
 
         Optional<Selection> selectionOpt = WandUtils.getPlayerSelection(player);
         if (selectionOpt.isEmpty()) {
-            player.sendMessage(Text.literal("Selecciona Pos 1 y Pos 2 primero.").formatted(Formatting.RED), false);
+            player.sendMessage(Text.literal("Select Pos 1 and Pos 2 first.").formatted(Formatting.RED), false);
             return false;
         }
 
@@ -167,12 +171,12 @@ public final class DangerZoneSetup {
 }
 ```
 
-### Ejemplo 2: Comprobar si un jugador está en la zona de peligro al recibir datos de movimiento
+### Example 2: Check whether a player is inside the danger zone when receiving movement data
 
-Cuando el servidor recibe un paquete de movimiento (como `MovementDataPayload`) durante la luz roja, puede verificar primero si el jugador sigue dentro del sector de peligro antes de acumular movimiento o evaluar eliminaciones:
+When the server receives a movement packet (such as `MovementDataPayload`) during Red Light, check whether the player is still inside the danger sector before accumulating movement or evaluating eliminations:
 
 ```java
-package com.ejemplo.greenred.game;
+package com.example.greenred.game;
 
 import lebiu.sectorapi.api.Sector;
 import lebiu.sectorapi.api.SectorApi;
@@ -201,12 +205,12 @@ public final class MovementZoneCheck {
 }
 ```
 
-### Ejemplo 3: Filtrar participantes activos combinando el sector con `PlayerPredicates`
+### Example 3: Filter active contestants by combining the sector with `PlayerPredicates`
 
-Al aplicar efectos de ronda o vigilar jugadores en una partida, puedes excluir espectadores o filtrar jugadores en supervivencia dentro del sector:
+When applying round logic or monitoring players in a match, filter out spectators or target survival players inside the sector:
 
 ```java
-package com.ejemplo.greenred.game;
+package com.example.greenred.game;
 
 import lebiu.sectorapi.api.Sector;
 import lebiu.sectorapi.api.SectorApi;
@@ -244,12 +248,12 @@ public final class ActiveContestantsFilter {
 }
 ```
 
-### Ejemplo 4: Ajustar reglas del sector al iniciar o detener una ronda
+### Example 4: Adjust sector rules when starting or stopping a round
 
-Al iniciar o detener una ronda, puedes actualizar las flags de construcción/rotura del sector y sincronizar el cambio:
+When starting or stopping a round, update build/break flags on the sector and sync the change:
 
 ```java
-package com.ejemplo.greenred.game;
+package com.example.greenred.game;
 
 import lebiu.sectorapi.api.SectorApi;
 import lebiu.sectorapi.api.SectorFlags;
