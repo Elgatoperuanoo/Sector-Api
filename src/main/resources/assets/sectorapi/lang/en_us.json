@@ -1,5 +1,6 @@
 {
   "item.sectorapi.wand": "Sector Wand",
+
   "sectorapi.item.wand.name": "Sector Wand",
   "sectorapi.item.wand.lore.1": "Left click: Position 1",
   "sectorapi.item.wand.lore.2": "Right click: Position 2",
@@ -7,8 +8,20 @@
   "sectorapi.item.wand.pos2": "Pos 2: %d, %d, %d",
   "sectorapi.item.wand.no_pos1": "Pos 1: Not set",
   "sectorapi.item.wand.no_pos2": "Pos 2: Not set",
+
   "sectorapi.command.wand.given": "You have received the Sector Wand.",
   "sectorapi.selection.pos1": "Position 1 set at (%d, %d, %d)",
   "sectorapi.selection.pos2": "Position 2 set at (%d, %d, %d)",
-  "sectorapi.selection.volume": "Volume: %d blocks"
+  "sectorapi.selection.volume": "Volume: %d blocks",
+
+  "command.sectorapi.debug.enabled": "Sector API debug mode enabled.",
+  "command.sectorapi.debug.disabled": "Sector API debug mode disabled.",
+  "debug.sectorapi.enter": "[Debug] Entered sector '%s'",
+  "debug.sectorapi.exit": "[Debug] Exited sector '%s'",
+  "overlay.sectorapi.debug.title": "Sector Debug",
+  "overlay.sectorapi.debug.total": "Total sectors: %s",
+  "overlay.sectorapi.debug.active": "Active sectors:",
+  "overlay.sectorapi.debug.none": "None",
+  "overlay.sectorapi.debug.sector_line": "%s (P: %s)",
+  "overlay.sectorapi.debug.perms": "Build:%s Break:%s Use:%s"
 }

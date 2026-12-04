@@ -1,7 +1,6 @@
 package lebiu.sectorapi.client;
 
 import lebiu.sectorapi.api.Sector;
-import lebiu.sectorapi.api.SectorApi;
 import lebiu.sectorapi.api.SectorFlags;
 import lebiu.sectorapi.net.SectorSyncRequestPayload;
 import net.fabricmc.api.EnvType;
@@ -70,16 +69,13 @@ public final class ClientSectorManager {
         if (flags != null) {
             sectorFlags.updateFrom(flags);
         }
-        Sector sector = SectorApi.getInstance().registerSector(id, worldKey, pos1, pos2, sectorFlags);
+        Sector sector = new Sector(id, worldKey, pos1, pos2, sectorFlags);
         sectors.put(id, sector);
     }
 
     public synchronized void handleSectorRemove(String id) {
-        Sector removed = sectors.remove(id);
+        sectors.remove(id);
         activeSectorIds.remove(id);
-        if (removed != null) {
-            SectorApi.getInstance().unregisterSector(removed.getWorldKey(), id);
-        }
     }
 
     public synchronized void setDebugEnabled(boolean enabled) {
@@ -95,7 +91,6 @@ public final class ClientSectorManager {
         activeSectorIds.clear();
         debugEnabled = false;
         initialized = false;
-        SectorApi.getInstance().clear();
     }
 
     public synchronized int getTotalSectors() {

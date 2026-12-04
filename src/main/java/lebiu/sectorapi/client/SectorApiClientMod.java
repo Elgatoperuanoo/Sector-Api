@@ -1,7 +1,5 @@
-package lebiu.sectorapi;
+package lebiu.sectorapi.client;
 
-import lebiu.sectorapi.client.ClientSectorManager;
-import lebiu.sectorapi.client.SelectionRenderer;
 import lebiu.sectorapi.net.SectorDebugPayload;
 import lebiu.sectorapi.net.SectorRemovePayload;
 import lebiu.sectorapi.net.SectorSyncPayload;

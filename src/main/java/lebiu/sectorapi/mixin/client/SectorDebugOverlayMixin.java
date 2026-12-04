@@ -47,7 +47,7 @@ public abstract class SectorDebugOverlayMixin {
         int currentY = y;
         context.drawText(
                 textRenderer,
-                Text.literal("Sector Debug").formatted(Formatting.GOLD, Formatting.BOLD),
+                Text.translatable("overlay.sectorapi.debug.title").formatted(Formatting.GOLD, Formatting.BOLD),
                 x,
                 currentY,
                 0xFFFFFF,
@@ -57,7 +57,7 @@ public abstract class SectorDebugOverlayMixin {
 
         context.drawText(
                 textRenderer,
-                Text.literal("Total sectores: " + manager.getTotalSectors()).formatted(Formatting.GRAY),
+                Text.translatable("overlay.sectorapi.debug.total", manager.getTotalSectors()).formatted(Formatting.GRAY),
                 x,
                 currentY,
                 0xFFFFFF,
@@ -67,7 +67,7 @@ public abstract class SectorDebugOverlayMixin {
 
         context.drawText(
                 textRenderer,
-                Text.literal("Sectores activos:").formatted(Formatting.AQUA),
+                Text.translatable("overlay.sectorapi.debug.active").formatted(Formatting.AQUA),
                 x,
                 currentY,
                 0xFFFFFF,
@@ -78,7 +78,7 @@ public abstract class SectorDebugOverlayMixin {
         if (activeSectors.isEmpty()) {
             context.drawText(
                     textRenderer,
-                    Text.literal(" - Ninguno").formatted(Formatting.DARK_GRAY),
+                    Text.translatable("overlay.sectorapi.debug.none").formatted(Formatting.DARK_GRAY),
                     x,
                     currentY,
                     0xFFFFFF,
@@ -89,7 +89,7 @@ public abstract class SectorDebugOverlayMixin {
             for (ClientSectorManager.ClientSectorEntry entry : activeSectors) {
                 context.drawText(
                         textRenderer,
-                        Text.literal(" - " + entry.id() + " (P: " + entry.priority() + ")").formatted(Formatting.GREEN),
+                        Text.translatable("overlay.sectorapi.debug.sector_line", entry.id(), entry.priority()).formatted(Formatting.GREEN),
                         x,
                         currentY,
                         0xFFFFFF,
@@ -99,12 +99,14 @@ public abstract class SectorDebugOverlayMixin {
             }
         }
 
-        String perms = "Build:" + (manager.canBuild() ? "✔" : "✖")
-                + " Break:" + (manager.canBreak() ? "✔" : "✖")
-                + " Use:" + (manager.canInteract() ? "✔" : "✖");
+        String buildMark = manager.canBuild() ? "✔" : "✖";
+        String breakMark = manager.canBreak() ? "✔" : "✖";
+        String useMark = manager.canInteract() ? "✔" : "✖";
+
         context.drawText(
                 textRenderer,
-                Text.literal(perms).formatted(Formatting.YELLOW),
+                Text.translatable("overlay.sectorapi.debug.perms", buildMark, breakMark, useMark)
+                        .formatted(Formatting.YELLOW),
                 x,
                 currentY,
                 0xFFFFFF,

@@ -3,9 +3,9 @@
 	"id": "sectorapi",
 	"version": "${version}",
 	"name": "Sector Api",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "Sector API es una librería y sistema de gestión de zonas/regiones",
 	"authors": [
-		"Me!"
+		"Elgato_peruanoo"
 	],
 	"contact": {
 		"homepage": "https://fabricmc.net/",
@@ -19,7 +19,7 @@
 			"lebiu.sectorapi.SectorApiMod"
 		],
 		"client": [
-			"lebiu.sectorapi.SectorApiClientMod"
+			"lebiu.sectorapi.client.SectorApiClientMod"
 		]
 	},
 	"mixins": [

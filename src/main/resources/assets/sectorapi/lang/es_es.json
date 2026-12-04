@@ -1,5 +1,6 @@
 {
   "item.sectorapi.wand": "Varita de Sector",
+
   "sectorapi.item.wand.name": "Varita de Sector",
   "sectorapi.item.wand.lore.1": "Clic izquierdo: Posición 1",
   "sectorapi.item.wand.lore.2": "Clic derecho: Posición 2",
@@ -7,8 +8,20 @@
   "sectorapi.item.wand.pos2": "Pos 2: %d, %d, %d",
   "sectorapi.item.wand.no_pos1": "Pos 1: No definida",
   "sectorapi.item.wand.no_pos2": "Pos 2: No definida",
+
   "sectorapi.command.wand.given": "Has recibido la Varita de Sector.",
   "sectorapi.selection.pos1": "Posición 1 marcada en (%d, %d, %d)",
   "sectorapi.selection.pos2": "Posición 2 marcada en (%d, %d, %d)",
-  "sectorapi.selection.volume": "Volumen: %d bloques"
+  "sectorapi.selection.volume": "Volumen: %d bloques",
+
+  "command.sectorapi.debug.enabled": "Modo debug de Sector API activado.",
+  "command.sectorapi.debug.disabled": "Modo debug de Sector API desactivado.",
+  "debug.sectorapi.enter": "[Debug] Entraste al sector '%s'",
+  "debug.sectorapi.exit": "[Debug] Saliste del sector '%s'",
+  "overlay.sectorapi.debug.title": "Sector Debug",
+  "overlay.sectorapi.debug.total": "Total sectores: %s",
+  "overlay.sectorapi.debug.active": "Sectores activos:",
+  "overlay.sectorapi.debug.none": "Ninguno",
+  "overlay.sectorapi.debug.sector_line": "%s (P: %s)",
+  "overlay.sectorapi.debug.perms": "Build:%s Break:%s Use:%s"
 }

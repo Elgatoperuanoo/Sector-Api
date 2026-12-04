@@ -80,15 +80,15 @@ public class SectorApiMod implements ModInitializer {
 
 		SectorEvents.SERVER_PLAYER_ENTER_SECTOR.register((player, sector) -> {
 			if (SectorApi.getInstance().isDebugEnabled(player.getUuid())) {
-				player.sendMessage(Text.literal("[Debug] Entraste al sector '" + sector.getId() + "'")
-						.formatted(Formatting.GREEN), true);
+				player.sendMessage(Text.translatable("debug.sectorapi.enter", sector.getId()).formatted(Formatting.GREEN),
+						true);
 			}
 		});
 
 		SectorEvents.SERVER_PLAYER_EXIT_SECTOR.register((player, sector) -> {
 			if (SectorApi.getInstance().isDebugEnabled(player.getUuid())) {
-				player.sendMessage(Text.literal("[Debug] Saliste del sector '" + sector.getId() + "'")
-						.formatted(Formatting.YELLOW), true);
+				player.sendMessage(Text.translatable("debug.sectorapi.exit", sector.getId()).formatted(Formatting.YELLOW),
+						true);
 			}
 		});
 	}

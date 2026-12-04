@@ -32,7 +32,7 @@ public class SectorWandItem extends Item {
         stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
         stack.set(
                 DataComponentTypes.CUSTOM_NAME,
-                Text.translatable("sectorapi.item.wand.name").formatted(Formatting.GOLD, Formatting.BOLD)
+                Text.translatable("sectorapi.item.wand.name").formatted(Formatting.GOLD)
         );
         WandUtils.updateWandLore(stack);
         return stack;

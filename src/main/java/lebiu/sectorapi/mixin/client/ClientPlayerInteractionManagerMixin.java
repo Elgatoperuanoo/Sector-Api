@@ -21,7 +21,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Environment(EnvType.CLIENT)
 @Mixin(ClientPlayerInteractionManager.class)
 public abstract class ClientPlayerInteractionManagerMixin {
-    private ClientPlayerEntity player;
 
     private boolean shouldBypassClientCheck() {
         MinecraftClient client = MinecraftClient.getInstance();
